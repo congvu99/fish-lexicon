@@ -1,5 +1,6 @@
 extends Node
-## Gọi API LingoBrain (cùng tài khoản với web). Token lưu mã hoá theo máy ở user://auth.bin.
+## Đăng nhập, đăng xuất và file MP3 lấy từ LingoBrain (cùng tài khoản với web); dữ liệu game đi qua fish-server.
+## Token lưu mã hoá theo máy ở user://auth.bin.
 ## Mọi hàm trả Dictionary {ok, status, data}; ok=false khi mất mạng hoặc HTTP lỗi. Không log token/mật khẩu.
 
 const AUTH_PATH := "user://auth.bin"
@@ -18,7 +19,7 @@ func is_logged_in() -> bool:
 
 
 func login(user: String, password: String) -> Dictionary:
-	var res := await _request("/api/login", HTTPClient.METHOD_POST, {"username": user, "password": password}, false)
+	var res := await _request(Config.server_url + "/api/login", HTTPClient.METHOD_POST, {"username": user, "password": password}, false)
 	if res.ok:
 		token = str(res.data.get("token", ""))
 		username = str(res.data.get("username", user))
@@ -28,7 +29,7 @@ func login(user: String, password: String) -> Dictionary:
 
 func logout() -> void:
 	if token != "":
-		await _request("/api/logout", HTTPClient.METHOD_POST, null, true)
+		await _request(Config.server_url + "/api/logout", HTTPClient.METHOD_POST, null, true)
 	token = ""
 	username = ""
 	if FileAccess.file_exists(AUTH_PATH):
@@ -36,26 +37,26 @@ func logout() -> void:
 
 
 func get_words() -> Dictionary:
-	return await _request("/api/words", HTTPClient.METHOD_GET, null, false)
+	return await _request(Config.fish_url() + "/api/words", HTTPClient.METHOD_GET, null, true)
 
 
 func get_audio_index() -> Dictionary:
-	return await _request("/api/audio-index", HTTPClient.METHOD_GET, null, false)
+	return await _request(Config.fish_url() + "/api/audio-index", HTTPClient.METHOD_GET, null, true)
 
 
 func get_snapshot() -> Dictionary:
-	return await _request("/api/game/snapshot", HTTPClient.METHOD_GET, null, true)
+	return await _request(Config.fish_url() + "/api/snapshot", HTTPClient.METHOD_GET, null, true)
 
 
 func get_weak_words(days: int = 14) -> Dictionary:
-	return await _request("/api/game/weak-words?days=%d" % days, HTTPClient.METHOD_GET, null, true)
+	return await _request(Config.fish_url() + "/api/weak-words?days=%d" % days, HTTPClient.METHOD_GET, null, true)
 
 
 func post_events(events: Array) -> Dictionary:
-	return await _request("/api/game/events", HTTPClient.METHOD_POST, {"events": events}, true)
+	return await _request(Config.fish_url() + "/api/events", HTTPClient.METHOD_POST, {"events": events}, true)
 
 
-## Tải MP3 (thư mục audio/ tĩnh của server). Trả PackedByteArray rỗng khi lỗi.
+## Tải MP3 (thư mục audio/ tĩnh của LingoBrain). Trả PackedByteArray rỗng khi lỗi.
 func download_audio(file_name: String) -> PackedByteArray:
 	var http := _make_http()
 	var err := http.request(Config.server_url + "/audio/" + file_name.uri_encode())
@@ -76,7 +77,7 @@ func _make_http() -> HTTPRequest:
 	return http
 
 
-func _request(path: String, method: int, body, auth: bool) -> Dictionary:
+func _request(url: String, method: int, body, auth: bool) -> Dictionary:
 	var headers := PackedStringArray(["Accept: application/json"])
 	if auth:
 		headers.append("Authorization: Bearer " + token)
@@ -85,7 +86,7 @@ func _request(path: String, method: int, body, auth: bool) -> Dictionary:
 		headers.append("Content-Type: application/json")
 		payload = JSON.stringify(body)
 	var http := _make_http()
-	var err := http.request(Config.server_url + path, headers, method, payload)
+	var err := http.request(url, headers, method, payload)
 	if err != OK:
 		http.queue_free()
 		return {"ok": false, "status": 0, "data": {}}
