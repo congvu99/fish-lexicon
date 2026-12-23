@@ -1,0 +1,30 @@
+# fish-server trên VPS, cạnh LingoBrain (project compose `lingobrain`) và Caddy dùng chung (mạng `web`).
+# Người vận hành chạy theo docs/deployment-guide.md (bằng deploy/deploy.sh); agent không deploy.
+#   Caddy: /fish/api/* → fish-server:3190. Không mở cổng ra ngoài.
+name: fish-lexicon
+
+services:
+  fish-server:
+    build:
+      context: .
+    image: fish-server:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    # DATABASE_URL (role fish_app, host db của LingoBrain), PGSSL. Không commit file này.
+    env_file: .env
+    environment:
+      PORT: "3190"
+      # Một proxy (Caddy) đứng trước fish-server.
+      TRUST_PROXY_HOPS: "1"
+    networks:
+      lingobrain_default:
+      web:
+        aliases: [fish-server]
+    mem_limit: 256m
+
+networks:
+  # Mạng mặc định của project LingoBrain: thấy host `db` (Postgres của LingoBrain).
+  lingobrain_default:
+    external: true
+  # Mạng của Caddy dùng chung.
+  web:
+    external: true
