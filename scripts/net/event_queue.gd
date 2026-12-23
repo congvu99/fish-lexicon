@@ -8,7 +8,7 @@ const PENDING_MAX := 5000   # trần đĩa: quá thì bỏ sự kiện cũ nhấ
 
 # Khớp GAME_OUTCOME / GAME_MODE ở server/game-event-routes.js của LingoBrain (giá trị lưu DB, không đổi số cũ)
 enum Outcome { CORRECT = 1, WRONG = 2, ESCAPED = 3 }
-enum Mode { AIM_MEANING = 1, TYPE_BOSS = 2, LISTEN = 3 }
+enum Mode { AIM_MEANING = 1, TYPE_BOSS = 2, LISTEN = 3, TYPE_WORD = 4 }
 
 var pending: Array = []
 var pending_path: String = DEFAULT_PENDING_PATH

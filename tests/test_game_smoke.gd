@@ -151,5 +151,8 @@ func test_typing_mode_round() -> void:
 	for ch in word:
 		g.handle_typed_char(ch)
 	check(g.round_info.resolved, "gõ đủ từ thì bắt được cá")
-	check(_last_event().outcome == EventQueue.Outcome.CORRECT and _last_event().mode == EventQueue.Mode.TYPE_BOSS, "ghi sự kiện gõ từ đúng")
+	check(_last_event().outcome == EventQueue.Outcome.CORRECT and _last_event().mode == EventQueue.Mode.TYPE_WORD, "ghi sự kiện gõ từ đúng")
+	g.next_round()
+	g._on_fish_left(g.boss_fish)
+	check(_last_event().outcome == EventQueue.Outcome.ESCAPED and _last_event().mode == EventQueue.Mode.TYPE_WORD, "cá thoát ở chế độ gõ chữ ghi TYPE_WORD")
 	_teardown(g, pending_before)

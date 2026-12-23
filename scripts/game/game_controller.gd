@@ -238,7 +238,7 @@ func _start_typing() -> void:
 	boss_fish = _spawn_fish(target, str(word.get("meaning", "")), randi() % FishSpecies.count(), Vector2(x, lane), dir,
 		(VIEW.x + 400.0) / TYPING_CROSS_SEC, 90.0)
 	boss_fish.speed = (VIEW.x + 400.0) / TYPING_CROSS_SEC   # cùng thời gian gõ cho mọi loài (bỏ hệ số tốc độ loài)
-	round_info = {"token": _round_token, "target": target, "mode": EventQueue.Mode.TYPE_BOSS, "started_ms": Time.get_ticks_msec(), "fish": [boss_fish], "resolved": false, "boss": false}
+	round_info = {"token": _round_token, "target": target, "mode": EventQueue.Mode.TYPE_WORD, "started_ms": Time.get_ticks_msec(), "fish": [boss_fish], "resolved": false, "boss": false}
 	_hud.set_prompt(str(word.get("meaning", "")), "(%s) — gõ từ tiếng Anh, mỗi chữ đúng bắn 1 phát" % str(word.get("pos", "")))
 	_hud.set_typing(boss.display())
 
@@ -336,7 +336,7 @@ func _on_fish_left(fish: Fish) -> void:
 		return
 	if fish == boss_fish:
 		round_info.resolved = true
-		EventQueue.record(round_info.target, EventQueue.Outcome.ESCAPED, EventQueue.Mode.TYPE_BOSS, "", _elapsed_ms())
+		EventQueue.record(round_info.target, EventQueue.Outcome.ESCAPED, round_info.mode, "", _elapsed_ms())
 		picker.report(round_info.target, false, game_time)
 		combo = 0
 		_hud.show_card(WordStore.words[round_info.target], false)
@@ -375,7 +375,7 @@ func _finish_boss() -> void:
 	var clean := boss.is_clean_recall()
 	# Phải nhờ gợi ý quá nhiều → chưa nhớ chủ động: ghi là sai để web đẩy từ lên ôn
 	var outcome := EventQueue.Outcome.CORRECT if clean else EventQueue.Outcome.WRONG
-	EventQueue.record(round_info.target, outcome, EventQueue.Mode.TYPE_BOSS, "", _elapsed_ms())
+	EventQueue.record(round_info.target, outcome, round_info.mode, "", _elapsed_ms())
 	picker.report(round_info.target, clean, game_time)
 	combo = combo + 1 if clean else 0
 	var reward := 10 * bet
@@ -397,7 +397,7 @@ func _finish_typing() -> void:
 	round_info.resolved = true
 	var clean := boss.is_clean_recall()
 	EventQueue.record(round_info.target, EventQueue.Outcome.CORRECT if clean else EventQueue.Outcome.WRONG,
-		EventQueue.Mode.TYPE_BOSS, "", _elapsed_ms())
+		round_info.mode, "", _elapsed_ms())
 	picker.report(round_info.target, clean, game_time)
 	combo = combo + 1 if clean else 0
 	var reward := 5 * bet
