@@ -1,0 +1,14 @@
+{
+  "note": "Vector chung cho công thức độ nhớ và điểm ưu tiên. now_ms cố định; DAY = 86400000.",
+  "now_ms": 1000000000000,
+  "retrievability": [
+    {"rec": {"ivl": 3, "due": 1000000000000}, "expect": 0.9},
+    {"rec": {"ivl": 3, "due": 1000259200000}, "expect": 1.0},
+    {"rec": {"ivl": 1, "due": 999913600000}, "expect": 0.81},
+    {"rec": {"ivl": 0, "due": 0}, "expect_below": 0.01}
+  ],
+  "priority": [
+    {"rec": {"ivl": 3, "due": 1000259200000, "state": "review", "lapses": 0}, "weak": {}, "expect": 0.0},
+    {"rec": {"ivl": 3, "due": 1000000000000, "state": "relearn", "lapses": 5}, "weak": {"wrong": 1}, "expect": 4.8}
+  ]
+}
