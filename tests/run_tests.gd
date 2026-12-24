@@ -1,7 +1,7 @@
 extends SceneTree
 ## Chạy: Godot --headless --path . --script res://tests/run_tests.gd   (mã thoát 1 nếu có test hỏng)
 
-const SUITES := ["res://tests/test_word_picker.gd", "res://tests/test_event_queue.gd", "res://tests/test_game_smoke.gd", "res://tests/test_account_storage.gd"]
+const SUITES := ["res://tests/test_word_picker.gd", "res://tests/test_event_queue.gd", "res://tests/test_game_smoke.gd", "res://tests/test_account_storage.gd", "res://tests/test_config.gd"]
 
 
 func _initialize() -> void:

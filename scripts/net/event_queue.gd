@@ -6,7 +6,7 @@ const DEFAULT_PENDING_PATH := "user://events_pending.json"   # chỉ dùng khi c
 const BATCH_MAX := 200
 const PENDING_MAX := 5000   # trần đĩa: quá thì bỏ sự kiện cũ nhất
 
-# Khớp GAME_OUTCOME / GAME_MODE ở server/game-event-routes.js của LingoBrain (giá trị lưu DB, không đổi số cũ)
+# Khớp GAME_OUTCOME / GAME_MODE ở server/src/game-events/event-rules.ts (giá trị lưu DB, không đổi số cũ)
 enum Outcome { CORRECT = 1, WRONG = 2, ESCAPED = 3 }
 enum Mode { AIM_MEANING = 1, TYPE_BOSS = 2, LISTEN = 3, TYPE_WORD = 4 }
 

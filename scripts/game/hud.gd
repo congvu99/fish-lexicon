@@ -137,7 +137,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pv.add_child(title)
 	pv.add_child(_button("Tiếp tục (Esc)", func(): resume_pressed.emit()))
-	pv.add_child(_button("Gửi kết quả lên LingoBrain", func(): sync_pressed.emit()))
+	pv.add_child(_button("Gửi kết quả lên máy chủ", func(): sync_pressed.emit()))
 	pv.add_child(_button("Đăng xuất", func(): logout_pressed.emit()))
 	pv.add_child(_button("Thoát game", func(): quit_pressed.emit()))
 	_pause.visible = false
